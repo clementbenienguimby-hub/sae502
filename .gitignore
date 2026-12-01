@@ -9,3 +9,4 @@ id_rsa*
 *.retry
 __pycache__/
 docs/_build/
+secrets/

@@ -1,0 +1,96 @@
+name: sae502
+
+# Paramètres communs aux trois routeurs
+x-routeur: &routeur
+  build: ./docker/frr
+  image: sae502-frr
+  cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+  sysctls:
+    net.ipv4.ip_forward: "1"
+  volumes:
+    - ./secrets/ansible_key.pub:/home/ansible/.ssh/authorized_keys:ro
+  restart: unless-stopped
+
+services:
+  ct-manager:
+    build: ./docker/manager
+    image: sae502-manager
+    container_name: ct-manager
+    hostname: ct-manager
+    volumes:
+      - ./ansible:/ansible
+      - ./secrets/ansible_key:/keys/ansible_key:ro
+    networks:
+      net_mgmt:
+        ipv4_address: 172.30.0.10
+    restart: unless-stopped
+
+  r1:
+    <<: *routeur
+    container_name: r1
+    hostname: r1
+    networks:
+      net_mgmt:
+        ipv4_address: 172.30.0.11
+        interface_name: eth0
+      net_r1r2:
+        ipv4_address: 10.0.12.11
+        interface_name: eth1
+
+  r2:
+    <<: *routeur
+    container_name: r2
+    hostname: r2
+    networks:
+      net_mgmt:
+        ipv4_address: 172.30.0.12
+        interface_name: eth0
+      net_r1r2:
+        ipv4_address: 10.0.12.12
+        interface_name: eth1
+      net_r2r3:
+        ipv4_address: 10.0.23.12
+        interface_name: eth2
+
+  r3:
+    <<: *routeur
+    container_name: r3
+    hostname: r3
+    networks:
+      net_mgmt:
+        ipv4_address: 172.30.0.13
+        interface_name: eth0
+      net_r2r3:
+        ipv4_address: 10.0.23.13
+        interface_name: eth1
+
+  ct-web:
+    build: ./docker/web
+    image: sae502-web
+    container_name: ct-web
+    hostname: ct-web
+    init: true
+    ports:
+      - "8443:443"
+    volumes:
+      - ./secrets/ansible_key.pub:/home/ansible/.ssh/authorized_keys:ro
+    networks:
+      net_mgmt:
+        ipv4_address: 172.30.0.20
+    restart: unless-stopped
+
+networks:
+  net_mgmt:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  net_r1r2:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.12.0/24
+  net_r2r3:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.23.0/24
