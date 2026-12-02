@@ -4,3 +4,9 @@
   become: true
   roles:
     - base
+
+- name: Configuration des routeurs
+  hosts: routeurs
+  become: true
+  roles:
+    - frr

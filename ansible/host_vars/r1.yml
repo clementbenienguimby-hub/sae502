@@ -1,0 +1,9 @@
+---
+frr_router_id: 1.1.1.1
+frr_loopback: 1.1.1.1/32
+frr_lan: 192.168.10.1/24
+frr_ospf_interfaces: [eth1]
+frr_ospf_networks:
+  - 1.1.1.1/32
+  - 192.168.10.0/24
+  - 10.0.12.0/24

@@ -1,0 +1,4 @@
+---
+frr_ospf_area: 0
+frr_ospf_hello: 10
+frr_ospf_dead: 40

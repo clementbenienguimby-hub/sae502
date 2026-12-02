@@ -1,0 +1,28 @@
+! {{ ansible_managed }}
+frr defaults traditional
+hostname {{ inventory_hostname }}
+service integrated-vtysh-config
+!
+interface lo
+ ip address {{ frr_loopback }}
+{% if frr_lan is defined %}
+ ip address {{ frr_lan }}
+{% endif %}
+exit
+!
+{% for itf in frr_ospf_interfaces %}
+interface {{ itf }}
+ ip ospf network point-to-point
+ ip ospf hello-interval {{ frr_ospf_hello }}
+ ip ospf dead-interval {{ frr_ospf_dead }}
+exit
+!
+{% endfor %}
+router ospf
+ ospf router-id {{ frr_router_id }}
+ passive-interface lo
+{% for net in frr_ospf_networks %}
+ network {{ net }} area {{ frr_ospf_area }}
+{% endfor %}
+exit
+!
