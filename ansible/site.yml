@@ -1,0 +1,6 @@
+---
+- name: Socle commun à toutes les cibles
+  hosts: all
+  become: true
+  roles:
+    - base

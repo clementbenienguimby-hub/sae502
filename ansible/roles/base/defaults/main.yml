@@ -1,0 +1,11 @@
+---
+# Options de durcissement écrites dans /etc/ssh/sshd_config
+base_sshd_options:
+  PermitRootLogin: "no"
+  PasswordAuthentication: "no"
+  KbdInteractiveAuthentication: "no"
+  X11Forwarding: "no"
+  MaxAuthTries: "3"
+
+# Message affiché à chaque connexion
+base_banner: "Lab SAE 5.02 - accès réservé, configuration gérée par Ansible"

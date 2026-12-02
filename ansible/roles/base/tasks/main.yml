@@ -1,0 +1,15 @@
+---
+- name: Durcir la configuration SSH
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?\s*{{ item.key }}\s'
+    line: "{{ item.key }} {{ item.value }}"
+    validate: /usr/sbin/sshd -t -f %s
+  loop: "{{ base_sshd_options | dict2items }}"
+  notify: Recharger sshd
+
+- name: Déployer le message de connexion
+  ansible.builtin.template:
+    src: motd.j2
+    dest: /etc/motd
+    mode: "0644"
