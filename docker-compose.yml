@@ -74,6 +74,7 @@ services:
       - "8443:443"
     volumes:
       - ./secrets/ansible_key.pub:/home/ansible/.ssh/authorized_keys:ro
+      - rapports:/srv/rapports
     networks:
       net_mgmt:
         ipv4_address: 172.30.0.20
@@ -94,3 +95,6 @@ networks:
     ipam:
       config:
         - subnet: 10.0.23.0/24
+
+volumes:
+  rapports:

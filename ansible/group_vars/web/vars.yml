@@ -1,0 +1,4 @@
+---
+web_user: supervision
+web_password: "{{ vault_web_password }}"
+web_password_salt: "{{ vault_web_salt }}"

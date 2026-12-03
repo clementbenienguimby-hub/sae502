@@ -10,3 +10,9 @@
   become: true
   roles:
     - frr
+
+- name: Serveur de publication des rapports
+  hosts: web
+  become: true
+  roles:
+    - web

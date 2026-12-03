@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+server {
+    listen 443 ssl;
+    server_name _;
+
+    ssl_certificate     {{ web_ssl_dir }}/sae502.crt;
+    ssl_certificate_key {{ web_ssl_dir }}/sae502.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    root {{ web_root }};
+
+    auth_basic           "Rapports SAE 5.02";
+    auth_basic_user_file /etc/nginx/.htpasswd;
+
+    location / {
+        autoindex on;
+    }
+}

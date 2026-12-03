@@ -1,0 +1,3 @@
+---
+- name: Recharger nginx
+  ansible.builtin.shell: nginx -t && nginx -s reload

@@ -1,0 +1,61 @@
+---
+- name: Installer openssl
+  community.general.apk:
+    name: openssl
+    state: present
+
+- name: Créer le dossier des certificats
+  ansible.builtin.file:
+    path: "{{ web_ssl_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Générer le certificat TLS autosigné
+  ansible.builtin.command: >
+    openssl req -x509 -newkey rsa:2048 -nodes
+    -days {{ web_cert_days }} -subj "/CN={{ web_cert_cn }}"
+    -keyout {{ web_ssl_dir }}/sae502.key
+    -out {{ web_ssl_dir }}/sae502.crt
+  args:
+    creates: "{{ web_ssl_dir }}/sae502.crt"
+  notify: Recharger nginx
+
+- name: Calculer le hachage du mot de passe
+  ansible.builtin.command: openssl passwd -6 -salt {{ web_password_salt }} -stdin
+  args:
+    stdin: "{{ web_password }}"
+  register: web_hash
+  changed_when: false
+  no_log: true
+
+- name: Créer le fichier d'authentification
+  ansible.builtin.copy:
+    content: "{{ web_user }}:{{ web_hash.stdout }}\n"
+    dest: /etc/nginx/.htpasswd
+    owner: root
+    group: nginx
+    mode: "0640"
+  no_log: true
+
+- name: Créer le dossier des rapports
+  ansible.builtin.file:
+    path: "{{ web_root }}"
+    state: directory
+    owner: ansible
+    group: nginx
+    mode: "0755"
+
+- name: Supprimer le site par défaut
+  ansible.builtin.file:
+    path: /etc/nginx/conf.d/default.conf
+    state: absent
+  notify: Recharger nginx
+
+- name: Configurer le site HTTPS
+  ansible.builtin.template:
+    src: sae502.conf.j2
+    dest: /etc/nginx/conf.d/sae502.conf
+    mode: "0644"
+  notify: Recharger nginx

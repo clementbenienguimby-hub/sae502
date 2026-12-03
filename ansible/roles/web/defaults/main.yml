@@ -1,0 +1,5 @@
+---
+web_root: /srv/rapports
+web_ssl_dir: /etc/nginx/ssl
+web_cert_cn: sae502.lab
+web_cert_days: 365
