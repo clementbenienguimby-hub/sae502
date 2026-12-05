@@ -1,0 +1,24 @@
+---
+- name: Retour à l'état nominal
+  hosts: routeurs
+  become: true
+  tasks:
+    - name: Réactiver les interfaces de transport
+      ansible.builtin.shell: |
+        if ip -br link show {{ item }} | grep -qw DOWN; then
+          ip link set {{ item }} up && echo "reactivee"
+        else
+          echo "deja active"
+        fi
+      loop: "{{ frr_ospf_interfaces }}"
+      register: restore_itf
+      changed_when: "'reactivee' in restore_itf.stdout"
+
+    - name: Réappliquer la configuration de référence FRR
+      ansible.builtin.shell: |
+        avant=$(vtysh -c 'show running-config')
+        python3 /usr/lib/frr/frr-reload.py --reload /etc/frr/frr.conf > /dev/null
+        apres=$(vtysh -c 'show running-config')
+        [ "$avant" = "$apres" ] && echo "conforme" || echo "corrigee"
+      register: restore_frr
+      changed_when: "'corrigee' in restore_frr.stdout"

@@ -1,0 +1,6 @@
+---
+- name: Injection d'une panne pour le diagnostic
+  hosts: "{{ panne_routeur | default('r3') }}"
+  become: true
+  roles:
+    - panne

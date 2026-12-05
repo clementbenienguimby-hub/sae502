@@ -1,0 +1,39 @@
+---
+- name: Vérifier le scénario demandé
+  ansible.builtin.assert:
+    that: panne_scenario in panne_scenarios_valides
+    fail_msg: "Scénario inconnu : {{ panne_scenario }}. Choix : {{ panne_scenarios_valides | join(', ') }}"
+    quiet: true
+
+- name: "Panne interface : couper {{ panne_interface }}"
+  ansible.builtin.shell: |
+    if ip -br link show {{ panne_interface }} | grep -qw DOWN; then
+      echo "deja en panne"
+    else
+      ip link set {{ panne_interface }} down && echo "panne injectee"
+    fi
+  register: panne_res_interface
+  changed_when: "'panne injectee' in panne_res_interface.stdout"
+  when: panne_scenario == 'interface'
+
+- name: "Panne OSPF : hello interval à {{ panne_hello }} s sur {{ panne_interface }}"
+  ansible.builtin.shell: |
+    if vtysh -c 'show running-config' | grep -q 'ip ospf hello-interval {{ panne_hello }}$'; then
+      echo "deja en panne"
+    else
+      vtysh -c 'configure terminal' -c 'interface {{ panne_interface }}' -c 'ip ospf hello-interval {{ panne_hello }}' && echo "panne injectee"
+    fi
+  register: panne_res_ospf
+  changed_when: "'panne injectee' in panne_res_ospf.stdout"
+  when: panne_scenario == 'ospf'
+
+- name: "Panne route : retirer l'annonce de {{ panne_reseau }}"
+  ansible.builtin.shell: |
+    if vtysh -c 'show running-config' | grep -q 'network {{ panne_reseau }} area'; then
+      vtysh -c 'configure terminal' -c 'router ospf' -c 'no network {{ panne_reseau }} area {{ panne_area }}' && echo "panne injectee"
+    else
+      echo "deja en panne"
+    fi
+  register: panne_res_route
+  changed_when: "'panne injectee' in panne_res_route.stdout"
+  when: panne_scenario == 'route'

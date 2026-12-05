@@ -1,0 +1,7 @@
+---
+panne_scenario: interface
+panne_scenarios_valides: [interface, ospf, route]
+panne_interface: eth1
+panne_hello: 5
+panne_reseau: 192.168.30.0/24
+panne_area: 0
